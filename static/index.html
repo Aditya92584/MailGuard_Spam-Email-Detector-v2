@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MailGuard — Email Spam &amp; Phishing Threat Analyzer</title>
+  <meta name="description" content="Analyze suspicious emails using Machine Learning and identify legitimate, spam, and phishing messages." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Inline SVG Symbol Definitions -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="icon-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2.5L4.5 5.8v5.7c0 4.9 3.2 9.4 7.5 10.5 4.3-1.1 7.5-5.6 7.5-10.5V5.8L12 2.5z"/>
+      <path d="M9.5 12.2l1.8 1.8 3.5-3.8"/>
+    </symbol>
+    <symbol id="icon-email" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+      <path d="M4 7l8 5.5L20 7"/>
+    </symbol>
+    <symbol id="icon-warning" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10.3 3.9L2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+      <line x1="12" y1="9.5" x2="12" y2="13.8"/>
+      <circle cx="12" cy="16.8" r="0.7" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-phishing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2.5L4.5 5.8v5.7c0 4.9 3.2 9.4 7.5 10.5 4.3-1.1 7.5-5.6 7.5-10.5V5.8L12 2.5z"/>
+      <line x1="12" y1="8.5" x2="12" y2="13"/>
+      <circle cx="12" cy="16" r="0.7" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-spam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <line x1="6.3" y1="6.3" x2="17.7" y2="17.7"/>
+    </symbol>
+    <symbol id="icon-safe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M8.5 12.2l2.4 2.4 4.8-5"/>
+    </symbol>
+    <symbol id="icon-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="11" cy="11" r="6.5"/>
+      <path d="M16 16l4.5 4.5"/>
+      <path d="M8.5 11h5"/>
+    </symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <line x1="12" y1="11" x2="12" y2="16"/>
+      <circle cx="12" cy="8" r="0.7" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/>
+      <path d="M13 6l6 6-6 6"/>
+    </symbol>
+    <symbol id="icon-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6" y="6" width="12" height="12" rx="2"/>
+      <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>
+    </symbol>
+    <symbol id="icon-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="4" y1="7" x2="20" y2="7"/>
+      <circle cx="9" cy="7" r="2" fill="currentColor"/>
+      <line x1="4" y1="12" x2="20" y2="12"/>
+      <circle cx="15" cy="12" r="2" fill="currentColor"/>
+      <line x1="4" y1="17" x2="20" y2="17"/>
+      <circle cx="10" cy="17" r="2" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-length" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 7h16"/>
+      <path d="M4 12h12"/>
+      <path d="M4 17h8"/>
+    </symbol>
+    <symbol id="icon-uppercase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 17l4.5-10L13 17"/>
+      <path d="M5.5 14h6"/>
+      <path d="M15.5 17v-7.5"/>
+      <path d="M15.5 9.5h3a2 2 0 0 1 0 4h-3"/>
+    </symbol>
+    <symbol id="icon-exclamation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <line x1="12" y1="7.5" x2="12" y2="13"/>
+      <circle cx="12" cy="16.3" r="0.8" fill="currentColor"/>
+    </symbol>
+    <symbol id="icon-url" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 13.5a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7l-1.5 1.5"/>
+      <path d="M14 10.5a4 4 0 0 0-5.7 0l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.5-1.5"/>
+    </symbol>
+    <symbol id="icon-digits" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="9" y1="4.5" x2="7.5" y2="19.5"/>
+      <line x1="16.5" y1="4.5" x2="15" y2="19.5"/>
+      <line x1="4.5" y1="9.5" x2="19.5" y2="9.5"/>
+      <line x1="3.5" y1="14.5" x2="18.5" y2="14.5"/>
+    </symbol>
+  </svg>
+
+  <!-- Navigation Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#home" class="brand-link">
+        <span class="brand-badge">
+          <svg width="20" height="20" aria-hidden="true"><use href="#icon-shield" /></svg>
+        </span>
+        <span class="brand-name">MailGuard</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#analyzer" class="nav-link">Email Analyzer</a>
+        <a href="#how-it-works" class="nav-link">How It Works</a>
+        <a href="#about" class="nav-link">About</a>
+      </nav>
+
+      <div class="topbar-status">
+        <button
+          type="button"
+          id="nav-status-btn"
+          class="conn-indicator is-checking"
+          title="Click to re-check FastAPI backend & ML model status"
+          aria-live="polite"
+        >
+          <span class="conn-dot" id="nav-status-dot" aria-hidden="true"></span>
+          <span class="conn-text" id="nav-status-text">Checking Backend...</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HOME SECTION -->
+    <section id="home" class="home-section">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-content">
+            <h1 class="hero-title">Protect Your Inbox from Email Threats</h1>
+            <p class="hero-subtitle">
+              Analyze suspicious emails using Machine Learning and identify legitimate, spam, and phishing messages.
+            </p>
+            <div class="hero-actions">
+              <button type="button" id="hero-analyze-btn" class="btn btn-primary btn-lg">
+                <svg width="18" height="18" aria-hidden="true"><use href="#icon-scan" /></svg>
+                <span>Analyze Email</span>
+              </button>
+              <a href="#how-it-works" class="btn btn-secondary btn-lg">
+                <span>How It Works</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="hero-visual-frame">
+              <img
+                src="shield-hero.png"
+                alt="Email security shield protecting a digital envelope with threat scanning rays"
+                class="hero-img"
+                onerror="this.style.display='none'; document.getElementById('hero-svg-fallback').hidden=false;"
+              />
+              <div id="hero-svg-fallback" hidden class="hero-fallback">
+                <svg width="88" height="88" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="1.4" aria-hidden="true">
+                  <path d="M12 2.5L4.5 5.8v5.7c0 4.9 3.2 9.4 7.5 10.5 4.3-1.1 7.5-5.6 7.5-10.5V5.8L12 2.5z"/>
+                  <rect x="8" y="9" width="8" height="6" rx="1"/>
+                  <path d="M8.5 9.5l3.5 2.5 3.5-2.5"/>
+                </svg>
+              </div>
+              <div class="hero-overlay" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Threat Category Cards -->
+        <div class="category-grid" aria-label="Email threat categories">
+          <button type="button" class="category-card card-ham" data-scroll-analyzer="true">
+            <div class="cat-icon-wrap cat-icon-ham">
+              <svg width="22" height="22" aria-hidden="true"><use href="#icon-shield" /></svg>
+            </div>
+            <div class="cat-body">
+              <h3>HAM Detection</h3>
+              <p class="cat-tag">Legitimate Email</p>
+              <p class="cat-desc">Trusted personal, business, and transactional messages with low threat indicators.</p>
+            </div>
+          </button>
+
+          <button type="button" class="category-card card-spam" data-scroll-analyzer="true">
+            <div class="cat-icon-wrap cat-icon-spam">
+              <svg width="22" height="22" aria-hidden="true"><use href="#icon-warning" /></svg>
+            </div>
+            <div class="cat-body">
+              <h3>SPAM Detection</h3>
+              <p class="cat-tag">Unwanted Email</p>
+              <p class="cat-desc">Unsolicited marketing offers, bulk promotions, and aggressive promotional hooks.</p>
+            </div>
+          </button>
+
+          <button type="button" class="category-card card-phishing" data-scroll-analyzer="true">
+            <div class="cat-icon-wrap cat-icon-phishing">
+              <svg width="22" height="22" aria-hidden="true"><use href="#icon-phishing" /></svg>
+            </div>
+            <div class="cat-body">
+              <h3>PHISHING Detection</h3>
+              <p class="cat-tag">Suspicious Email</p>
+              <p class="cat-desc">Deceptive alerts, credential-harvesting links, and urgent impersonation attempts.</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EMAIL ANALYZER SECTION -->
+    <section id="analyzer" class="analyzer-section">
+      <div class="container">
+        <div class="section-heading">
+          <h2>Email Analyzer</h2>
+          <p>Paste email content below to run real-time 3-class Machine Learning classification via FastAPI.</p>
+        </div>
+
+        <div class="analyzer-grid">
+          <!-- Email Input Card -->
+          <div class="panel-card input-card">
+            <div class="panel-head">
+              <h3>Analyze Your Email</h3>
+              <p>Paste email text below and click Analyze Email.</p>
+            </div>
+
+            <label for="email-input" class="sr-only">Email text input</label>
+            <textarea
+              id="email-input"
+              class="email-textarea"
+              rows="11"
+              maxlength="50000"
+              placeholder="Paste email subject and body here..."
+            ></textarea>
+
+            <div class="textarea-meta">
+              <span class="char-counter tabular" id="char-counter">0 / 50,000 characters</span>
+              <span class="validation-error" id="input-error-msg" role="alert" hidden></span>
+            </div>
+
+            <div class="input-actions">
+              <button type="button" id="analyze-btn" class="btn btn-primary">
+                <svg class="btn-icon" id="analyze-icon" width="18" height="18" aria-hidden="true"><use href="#icon-scan" /></svg>
+                <span class="spinner" id="analyze-spinner" hidden aria-hidden="true"></span>
+                <span id="analyze-btn-text">Analyze Email</span>
+              </button>
+              <button type="button" id="paste-btn" class="btn btn-secondary">Paste</button>
+              <button type="button" id="clear-btn" class="btn btn-ghost">Clear</button>
+            </div>
+
+            <div class="scanning-banner" id="scanning-indicator" hidden role="status">
+              <div class="scanning-track"></div>
+              <span>Scanning Email for Threats...</span>
+            </div>
+          </div>
+
+          <!-- Prediction Result Panel -->
+          <div class="panel-card result-card">
+            <div class="panel-head">
+              <h3>Prediction Results</h3>
+              <p>Live classification output from FastAPI and the Guardrail decision layer.</p>
+            </div>
+
+            <!-- Empty State -->
+            <div class="state-box" id="results-empty">
+              <svg width="36" height="36" class="state-icon" aria-hidden="true"><use href="#icon-shield" /></svg>
+              <h4>No Email Analyzed Yet</h4>
+              <p>Paste email text and click <strong>Analyze Email</strong> to view the final decision, class probabilities, threat score, and signal metrics.</p>
+            </div>
+
+            <!-- Error State -->
+            <div class="state-box state-error" id="results-error" hidden role="alert">
+              <svg width="36" height="36" class="state-icon-error" aria-hidden="true"><use href="#icon-warning" /></svg>
+              <h4 id="error-state-title">Unable to Analyze Email</h4>
+              <p id="error-state-message"></p>
+            </div>
+
+            <!-- Real API Result State -->
+            <div class="results-content" id="results-populated" hidden>
+              <!-- Main Result Card -->
+              <div class="decision-card" id="decision-banner">
+                <div class="decision-top">
+                  <div class="decision-title-group">
+                    <svg class="decision-icon" id="decision-icon" width="24" height="24" aria-hidden="true"><use href="#icon-shield" /></svg>
+                    <div>
+                      <span class="decision-kicker">Final Decision</span>
+                      <div class="decision-label" id="final-decision-text">—</div>
+                    </div>
+                  </div>
+                  <div class="review-flag" id="review-status-text">—</div>
+                </div>
+
+                <div class="metrics-pair">
+                  <div class="metric-item">
+                    <span class="metric-label">Confidence</span>
+                    <strong class="metric-value tabular" id="confidence-value">—</strong>
+                  </div>
+                  <div class="metric-item">
+                    <span class="metric-label">Threat Score</span>
+                    <strong class="metric-value tabular" id="threat-score-value">—</strong>
+                  </div>
+                  <div class="metric-item">
+                    <span class="metric-label">Model Prediction</span>
+                    <strong class="metric-value" id="model-predicted-class">—</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Classification Probability Bars -->
+              <div class="prob-section">
+                <h4>Classification Probability</h4>
+
+                <div class="prob-row">
+                  <div class="prob-header">
+                    <span class="prob-name text-ham">HAM Probability</span>
+                    <span class="prob-pct tabular" id="prob-ham-pct">0.0%</span>
+                  </div>
+                  <div class="prob-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prob-ham-bar-wrap">
+                    <div class="prob-fill fill-ham" id="prob-ham-fill"></div>
+                  </div>
+                </div>
+
+                <div class="prob-row">
+                  <div class="prob-header">
+                    <span class="prob-name text-spam">SPAM Probability</span>
+                    <span class="prob-pct tabular" id="prob-spam-pct">0.0%</span>
+                  </div>
+                  <div class="prob-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prob-spam-bar-wrap">
+                    <div class="prob-fill fill-spam" id="prob-spam-fill"></div>
+                  </div>
+                </div>
+
+                <div class="prob-row">
+                  <div class="prob-header">
+                    <span class="prob-name text-phishing">PHISHING Probability</span>
+                    <span class="prob-pct tabular" id="prob-phishing-pct">0.0%</span>
+                  </div>
+                  <div class="prob-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="prob-phishing-bar-wrap">
+                    <div class="prob-fill fill-phishing" id="prob-phishing-fill"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Signal Analysis (5 Small Cards) -->
+              <div class="signals-block">
+                <h4>Signal Analysis</h4>
+                <div class="signals-mini-grid">
+                  <div class="signal-mini-card">
+                    <div class="signal-mini-head">
+                      <svg width="15" height="15" aria-hidden="true"><use href="#icon-length" /></svg>
+                      <span>Text Length</span>
+                    </div>
+                    <strong class="tabular" id="sig-text-length">—</strong>
+                  </div>
+                  <div class="signal-mini-card">
+                    <div class="signal-mini-head">
+                      <svg width="15" height="15" aria-hidden="true"><use href="#icon-uppercase" /></svg>
+                      <span>Uppercase Ratio</span>
+                    </div>
+                    <strong class="tabular" id="sig-uppercase-ratio">—</strong>
+                  </div>
+                  <div class="signal-mini-card">
+                    <div class="signal-mini-head">
+                      <svg width="15" height="15" aria-hidden="true"><use href="#icon-exclamation" /></svg>
+                      <span>Exclamation Count</span>
+                    </div>
+                    <strong class="tabular" id="sig-exclamation-count">—</strong>
+                  </div>
+                  <div class="signal-mini-card">
+                    <div class="signal-mini-head">
+                      <svg width="15" height="15" aria-hidden="true"><use href="#icon-url" /></svg>
+                      <span>URL Count</span>
+                    </div>
+                    <strong class="tabular" id="sig-url-count">—</strong>
+                  </div>
+                  <div class="signal-mini-card">
+                    <div class="signal-mini-head">
+                      <svg width="15" height="15" aria-hidden="true"><use href="#icon-digits" /></svg>
+                      <span>Digit Count</span>
+                    </div>
+                    <strong class="tabular" id="sig-digit-count">—</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Security Explanation -->
+              <div class="explanation-box">
+                <h4>Security Explanation</h4>
+                <p id="decision-explanation"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. HOW IT WORKS SECTION -->
+    <section id="how-it-works" class="how-section">
+      <div class="container">
+        <div class="section-heading">
+          <h2>How It Works</h2>
+          <p>Four-stage automated detection pipeline from raw email text to Guardrail threat classification.</p>
+        </div>
+
+        <div class="steps-flow">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <div class="step-icon">
+              <svg width="24" height="24" aria-hidden="true"><use href="#icon-email" /></svg>
+            </div>
+            <h3>Enter Email</h3>
+            <p>Paste the email subject and body into the analyzer.</p>
+          </div>
+
+          <div class="step-arrow" aria-hidden="true">
+            <svg width="22" height="22"><use href="#icon-arrow" /></svg>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <div class="step-icon">
+              <svg width="24" height="24" aria-hidden="true"><use href="#icon-sliders" /></svg>
+            </div>
+            <h3>Extract Features</h3>
+            <p>Normalize text and transform into TF-IDF vectors and structural signals.</p>
+          </div>
+
+          <div class="step-arrow" aria-hidden="true">
+            <svg width="22" height="22"><use href="#icon-arrow" /></svg>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <div class="step-icon">
+              <svg width="24" height="24" aria-hidden="true"><use href="#icon-cpu" /></svg>
+            </div>
+            <h3>Machine Learning Analysis</h3>
+            <p>Trained classifier scores HAM, SPAM, and PHISHING probabilities.</p>
+          </div>
+
+          <div class="step-arrow" aria-hidden="true">
+            <svg width="22" height="22"><use href="#icon-arrow" /></svg>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">04</div>
+            <div class="step-icon">
+              <svg width="24" height="24" aria-hidden="true"><use href="#icon-shield" /></svg>
+            </div>
+            <h3>Final Threat Classification</h3>
+            <p>Guardrail rules produce the final decision, threat score, and review flag.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ABOUT PROJECT SECTION -->
+    <section id="about" class="about-section">
+      <div class="container">
+        <div class="about-card">
+          <div class="about-main">
+            <h2>About Project</h2>
+            <p>
+              <strong>MailGuard</strong> combines a FastAPI backend with a clean browser interface to classify emails into <strong>HAM</strong>, <strong>SPAM</strong>, or <strong>PHISHING</strong>. Predictions are generated from the trained <code>artifacts/model.joblib</code> and <code>artifacts/vectorizer.joblib</code> files along with post-prediction Guardrail rules.
+            </p>
+          </div>
+          <div class="about-meta">
+            <div class="meta-row">
+              <span>Backend API</span>
+              <code id="about-api-url">http://127.0.0.1:8001</code>
+            </div>
+            <div class="meta-row">
+              <span>ML Stack</span>
+              <span>Python · FastAPI · Scikit-learn · Joblib</span>
+            </div>
+            <div class="meta-row">
+              <span>Review Band</span>
+              <span>0.40 – 0.65 phishing probability</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>MailGuard — Email Spam &amp; Phishing Threat Analyzer</span>
+      <span>Automated ML analysis assists security review and never guarantees absolute safety.</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
