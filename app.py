@@ -182,6 +182,7 @@ def predict_email(payload: EmailPredictRequest):
     is_short_clean_text = (
         len(normalized_text) < 45
         and not has_url
+        and PROMO_OR_THREAT_CUES.search(normalized_text) is None
         and HIGH_RISK_PHISH_CUES.search(normalized_text) is None
         and phishing_p < 0.40
     )
@@ -192,9 +193,18 @@ def predict_email(payload: EmailPredictRequest):
     )
 
     if is_short_clean_text:
+        predicted_label = "ham"
         needs_review = False
         final_decision = "SAFE · Legitimate Email"
         threat_score = round(min(threat_score, 15.0), 2)
+        class_probs = {
+            "ham": 0.92,
+            "spam": round(min(spam_p, 0.05), 4),
+            "phishing": round(min(phishing_p, 0.03), 4),
+        }
+        total_p = sum(class_probs.values())
+        class_probs = {k: round(v / total_p, 4) for k, v in class_probs.items()}
+        confidence = round(class_probs["ham"] * 100, 2)
         explanation = (
             f"Message is short ({len(normalized_text)} chars) with no links, promotional offers, "
             f"or urgent/credential cues. Treated as a normal short message."

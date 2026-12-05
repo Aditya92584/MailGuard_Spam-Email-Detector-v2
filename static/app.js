@@ -58,6 +58,36 @@
   const sigExclamationCount = document.getElementById("sig-exclamation-count");
   const sigUrlCount = document.getElementById("sig-url-count");
   const sigDigitCount = document.getElementById("sig-digit-count");
+  
+ const primaryNav = document.getElementById("primary-nav");
+  const navToggleBtn = document.getElementById("nav-toggle-btn");
+
+  function setMobileMenuOpen(isOpen) {
+    if (!primaryNav || !navToggleBtn) return;
+    primaryNav.classList.toggle("is-open", isOpen);
+    navToggleBtn.classList.toggle("is-open", isOpen);
+    navToggleBtn.setAttribute("aria-expanded", String(isOpen));
+  }
+
+  if (navToggleBtn) {
+    navToggleBtn.addEventListener("click", function (event) {
+      event.stopPropagation();
+      const willOpen = !primaryNav.classList.contains("is-open");
+      setMobileMenuOpen(willOpen);
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    if (
+      primaryNav &&
+      navToggleBtn &&
+      primaryNav.classList.contains("is-open") &&
+      !primaryNav.contains(event.target) &&
+      !navToggleBtn.contains(event.target)
+    ) {
+      setMobileMenuOpen(false);
+    }
+  });
 
   let isRequestInFlight = false;
   let lastPredictionData = null;
