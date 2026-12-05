@@ -2,7 +2,7 @@ import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 import joblib
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -133,6 +133,11 @@ def health_check():
         "classes": classes,
         "review_threshold": {"min": 0.40, "max": 0.65},
     }
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return Response(status_code=204)
 
 
 @app.post("/predict", response_model=EmailPredictResponse)
