@@ -199,7 +199,7 @@
   async function checkBackendHealth() {
     setNavStatus("is-checking", "Checking Backend...");
     try {
-      const response = await fetch(API_BASE_URL + "/health", { cache: "no-store" });
+      const response = await fetch(API_BASE_URL + "/api/status", { cache: "no-store" });
       if (!response.ok) {
         setNavStatus("is-disconnected", "Backend Disconnected");
         return;
