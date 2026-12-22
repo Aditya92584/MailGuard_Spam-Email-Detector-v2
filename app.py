@@ -48,7 +48,15 @@ async def lifespan(app: FastAPI):
     ml_state["model"] = joblib.load(MODEL_PATH)
     yield
     ml_state.clear()
-
+@app.get("/api/status")
+def status_check():
+    model = ml_state.get("model")
+    classes = [str(c) for c in model.classes_] if model is not None else []
+    return {
+        "status": "ok",
+        "classes": classes,
+        "review_threshold": {"min": 0.40, "max": 0.65},
+    }
 
 app = FastAPI(
     title="MailGuard - 3-Class Email Threat API",
